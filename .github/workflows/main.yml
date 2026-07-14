@@ -1,0 +1,14 @@
+name: RaidMineStaffTool
+version: 1.0.0
+main: dev.raidmine.stafftool.RaidMineStaffMod
+description: Client-side punishment menu and session HUD for RaidMine staff.
+authors:
+  - RaidMine Staff Tool contributors
+website: https://raidmine.com
+environment: client
+minecraft-version: 1.21.11
+java-version: 21
+loader: fabric
+dependencies:
+  fabric-loader: ">=0.16.0"
+  
