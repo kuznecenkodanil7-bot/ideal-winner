@@ -3,6 +3,8 @@ package dev.raidmine.stafftool.mixin;
 import dev.raidmine.stafftool.ui.PunishmentScreen;
 import dev.raidmine.stafftool.util.NicknameResolver;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.DrawnTextConsumer;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Style;
@@ -16,10 +18,14 @@ import java.util.Optional;
 
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenMixin {
-    @Inject(method = "mouseClicked(DDI)Z", at = @At("HEAD"), cancellable = true, require = 0)
-    private void raidmineStaff$openFromNickname(double mouseX, double mouseY, int button,
+    @Inject(
+            method = "mouseClicked(Lnet/minecraft/client/gui/Click;Z)Z",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    private void raidmineStaff$openFromNickname(Click click, boolean doubled,
                                                 CallbackInfoReturnable<Boolean> cir) {
-        if (button != 0) {
+        if (click.button() != 0) {
             return;
         }
 
@@ -28,7 +34,20 @@ public abstract class ChatScreenMixin {
             return;
         }
 
-        Style style = client.inGameHud.getChatHud().getTextStyleAt(mouseX, mouseY);
+        int scaledHeight = client.getWindow().getScaledHeight();
+        DrawnTextConsumer.ClickHandler clickHandler = new DrawnTextConsumer.ClickHandler(
+                client.textRenderer,
+                (int) click.x(),
+                (int) click.y()
+        );
+        client.inGameHud.getChatHud().render(
+                clickHandler,
+                scaledHeight,
+                client.inGameHud.getTicks(),
+                true
+        );
+
+        Style style = clickHandler.getStyle();
         Optional<String> nickname = NicknameResolver.fromStyle(style);
         if (nickname.isEmpty()) {
             return;
@@ -39,7 +58,11 @@ public abstract class ChatScreenMixin {
         cir.setReturnValue(true);
     }
 
-    @Inject(method = "sendMessage(Ljava/lang/String;Z)V", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(
+            method = "sendMessage(Ljava/lang/String;Z)V",
+            at = @At("HEAD"),
+            cancellable = true
+    )
     private void raidmineStaff$manualOpen(String message, boolean addToHistory, CallbackInfo ci) {
         String trimmed = message == null ? "" : message.trim();
         if (!trimmed.toLowerCase().startsWith("/rmp ")) {

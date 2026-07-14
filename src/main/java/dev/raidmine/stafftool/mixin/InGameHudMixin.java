@@ -13,19 +13,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class InGameHudMixin {
     @Inject(
             method = "render(Lnet/minecraft/client/gui/DrawContext;Lnet/minecraft/client/render/RenderTickCounter;)V",
-            at = @At("TAIL"),
-            require = 0
+            at = @At("TAIL")
     )
     private void raidmineStaff$renderHud(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
-        HudOverlay.render(context);
-    }
-
-    @Inject(
-            method = "render(Lnet/minecraft/client/gui/DrawContext;F)V",
-            at = @At("TAIL"),
-            require = 0
-    )
-    private void raidmineStaff$renderHudLegacy(DrawContext context, float tickDelta, CallbackInfo ci) {
         HudOverlay.render(context);
     }
 }

@@ -8,9 +8,12 @@ import dev.raidmine.stafftool.rules.RuleEntry;
 import dev.raidmine.stafftool.util.CommandExecutor;
 import dev.raidmine.stafftool.util.NicknameResolver;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
@@ -314,9 +317,13 @@ public final class PunishmentScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        int button = click.button();
+
         if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-            return super.mouseClicked(mouseX, mouseY, button);
+            return super.mouseClicked(click, doubled);
         }
 
         if (confirmationOpen) {
@@ -337,7 +344,7 @@ public final class PunishmentScreen extends Screen {
             return true;
         }
 
-        if (targetField != null && targetField.mouseClicked(mouseX, mouseY, button)) {
+        if (targetField != null && targetField.mouseClicked(click, doubled)) {
             return true;
         }
 
@@ -413,12 +420,12 @@ public final class PunishmentScreen extends Screen {
             return true;
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(click, doubled);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+    public boolean keyPressed(KeyInput input) {
+        if (input.key() == GLFW.GLFW_KEY_ESCAPE) {
             if (confirmationOpen) {
                 confirmationOpen = false;
             } else {
@@ -426,14 +433,14 @@ public final class PunishmentScreen extends Screen {
             }
             return true;
         }
-        return targetField != null && targetField.keyPressed(keyCode, scanCode, modifiers)
-                || super.keyPressed(keyCode, scanCode, modifiers);
+        return (targetField != null && targetField.keyPressed(input))
+                || super.keyPressed(input);
     }
 
     @Override
-    public boolean charTyped(char chr, int modifiers) {
-        return targetField != null && targetField.charTyped(chr, modifiers)
-                || super.charTyped(chr, modifiers);
+    public boolean charTyped(CharInput input) {
+        return (targetField != null && targetField.charTyped(input))
+                || super.charTyped(input);
     }
 
     @Override
