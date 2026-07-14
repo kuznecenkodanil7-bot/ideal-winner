@@ -1,15 +1,20 @@
-# Исправление сборки для Minecraft 1.21.11
+# Сборка версии 1.1.0 для Minecraft 1.21.11
 
-Версия проекта: 1.0.1
+Проект использует актуальные сигнатуры Yarn 1.21.11:
 
-Исправлено:
+- `Screen.mouseClicked(Click, boolean)`;
+- `Screen.keyPressed(KeyInput)`;
+- `Screen.charTyped(CharInput)`;
+- `Screen.mouseDragged(Click, double, double)`;
+- `InGameHud.render(DrawContext, RenderTickCounter)`;
+- `Keyboard.onKey(long, int, KeyInput)`.
 
-- `Screen.mouseClicked(double, double, int)` заменён на `Screen.mouseClicked(Click, boolean)`;
-- `Screen.keyPressed(int, int, int)` заменён на `Screen.keyPressed(KeyInput)`;
-- `Screen.charTyped(char, int)` заменён на `Screen.charTyped(CharInput)`;
-- обработка клика по чату переведена на `DrawnTextConsumer.ClickHandler`;
-- удалён отсутствующий `ChatHud.getTextStyleAt(double, double)`;
-- удалён устаревший HUD-инжект `render(DrawContext, float)`;
-- основной HUD-инжект использует `render(DrawContext, RenderTickCounter)`.
+Сборка в GitHub Actions:
 
-Повторная сборка в GitHub Actions запускается обычным push в ветку `main` или `master`.
+```text
+gradle --no-daemon clean build
+```
+
+Готовый JAR находится в артефакте `raidmine-staff-tool`.
+
+В текущей рабочей среде Gradle CLI отсутствует, поэтому окончательную компиляцию выполняет включённый workflow GitHub Actions. Исходники проверены на синтаксис Java 21, JSON-файлы валидируются перед упаковкой.

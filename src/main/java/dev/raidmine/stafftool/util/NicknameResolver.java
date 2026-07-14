@@ -37,6 +37,50 @@ public final class NicknameResolver {
                 .findFirst();
     }
 
+
+    public static Optional<String> fromClickedLine(String line, int charStart, int charEnd) {
+        if (line == null || line.isEmpty() || charStart < 0 || charStart >= line.length()) {
+            return Optional.empty();
+        }
+        int start = Math.max(0, charStart);
+        int end = Math.min(line.length(), Math.max(charEnd, start + 1));
+        while (start > 0 && isNicknameChar(line.charAt(start - 1))) {
+            start--;
+        }
+        while (end < line.length() && isNicknameChar(line.charAt(end))) {
+            end++;
+        }
+        String candidate = line.substring(start, end);
+        if (!isValid(candidate) || isUiWord(candidate)) {
+            return Optional.empty();
+        }
+
+        int separator = firstSeparator(line);
+        boolean enclosed = start > 0 && end < line.length()
+                && ((line.charAt(start - 1) == '<' && line.charAt(end) == '>')
+                || (line.charAt(start - 1) == '(' && line.charAt(end) == ')'));
+        boolean inChatPrefix = separator >= 0 ? start <= separator : start <= Math.min(36, line.length());
+        return enclosed || inChatPrefix ? Optional.of(candidate) : Optional.empty();
+    }
+
+    private static int firstSeparator(String line) {
+        int best = -1;
+        for (char separator : new char[]{':', '»', '›'}) {
+            int index = line.indexOf(separator);
+            if (index >= 0 && (best < 0 || index < best)) {
+                best = index;
+            }
+        }
+        return best;
+    }
+
+    private static boolean isNicknameChar(char character) {
+        return character == '_'
+                || character >= 'A' && character <= 'Z'
+                || character >= 'a' && character <= 'z'
+                || character >= '0' && character <= '9';
+    }
+
     public static boolean isValid(String value) {
         return value != null && VALID.matcher(value).matches();
     }

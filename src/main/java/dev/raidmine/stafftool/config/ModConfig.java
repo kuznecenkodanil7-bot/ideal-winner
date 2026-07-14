@@ -18,7 +18,10 @@ public final class ModConfig {
     private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("raidmine-staff.json");
 
     public boolean hudEnabled = true;
-    public int hudYOffset = 8;
+    public int hudYOffset = 8; // legacy, kept for config migration
+    public float hudX = 0.5F;
+    public float hudY = 0.015F;
+    public float hudScale = 0.90F;
     public boolean requireConfirmation = true;
     public boolean restrictToRaidMine = true;
     public List<String> allowedAddressFragments = new ArrayList<>(List.of("raidmine"));
@@ -63,6 +66,9 @@ public final class ModConfig {
 
     private void normalize() {
         hudYOffset = Math.max(0, Math.min(120, hudYOffset));
+        hudX = clamp(hudX, 0F, 1F, 0.5F);
+        hudY = clamp(hudY, 0F, 1F, 0.015F);
+        hudScale = clamp(hudScale, 0.65F, 1.60F, 0.90F);
         if (allowedAddressFragments == null || allowedAddressFragments.isEmpty()) {
             allowedAddressFragments = new ArrayList<>(List.of("raidmine"));
         }
@@ -71,6 +77,13 @@ public final class ModConfig {
         banCommand = fallback(banCommand, "ban {player} {duration} {reason}");
         permanentBanCommand = fallback(permanentBanCommand, "ban {player} permanent {reason}");
         kickCommand = fallback(kickCommand, "kick {player} {reason}");
+    }
+
+    private static float clamp(float value, float min, float max, float fallback) {
+        if (Float.isNaN(value) || Float.isInfinite(value)) {
+            return fallback;
+        }
+        return Math.max(min, Math.min(max, value));
     }
 
     private static String fallback(String value, String fallback) {

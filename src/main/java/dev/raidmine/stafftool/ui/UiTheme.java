@@ -20,6 +20,11 @@ public final class UiTheme {
     public static final int FAINT = argb(255, 95, 107, 128);
     public static final int BORDER = argb(120, 83, 96, 122);
 
+    public static final float FONT_SIZE = 10.5F;
+    public static final float FONT_SMALL = 9.0F;
+    public static final float FONT_MEDIUM = 11.5F;
+    public static final float FONT_TITLE = 15.0F;
+
     private UiTheme() {
     }
 
@@ -45,8 +50,8 @@ public final class UiTheme {
     }
 
     public static void shadow(DrawContext context, int x, int y, int width, int height, int radius) {
-        for (int i = 10; i >= 1; i--) {
-            int alpha = Math.max(2, 22 - i * 2);
+        for (int i = 9; i >= 1; i--) {
+            int alpha = Math.max(2, 19 - i * 2);
             roundedRect(context, x - i, y - i, width + i * 2, height + i * 2, radius + i,
                     argb(alpha, 0, 0, 0));
         }
@@ -56,21 +61,17 @@ public final class UiTheme {
         if (width <= 0 || height <= 0) {
             return;
         }
+        if (SmoothAssets.ensureInitialized()) {
+            SmoothAssets.roundedRect(context, x, y, width, height, radius, color);
+            return;
+        }
         radius = Math.max(0, Math.min(radius, Math.min(width, height) / 2));
         if (radius == 0) {
             context.fill(x, y, x + width, y + height, color);
             return;
         }
-
         context.fill(x + radius, y, x + width - radius, y + height, color);
         context.fill(x, y + radius, x + width, y + height - radius, color);
-
-        for (int dy = 0; dy < radius; dy++) {
-            double normalized = (radius - dy - 0.5) / radius;
-            int inset = (int) Math.ceil(radius - Math.sqrt(Math.max(0D, 1D - normalized * normalized)) * radius);
-            context.fill(x + inset, y + dy, x + width - inset, y + dy + 1, color);
-            context.fill(x + inset, y + height - dy - 1, x + width - inset, y + height - dy, color);
-        }
     }
 
     public static void outline(DrawContext context, int x, int y, int width, int height, int radius, int color) {
@@ -79,16 +80,70 @@ public final class UiTheme {
     }
 
     public static void text(DrawContext context, TextRenderer renderer, String value, int x, int y, int color) {
-        context.drawText(renderer, Text.literal(value), x, y, color, false);
+        text(context, renderer, value, x, y, FONT_SIZE, color, false);
+    }
+
+    public static void textSmall(DrawContext context, TextRenderer renderer, String value, int x, int y, int color) {
+        text(context, renderer, value, x, y, FONT_SMALL, color, false);
+    }
+
+    public static void textBold(DrawContext context, TextRenderer renderer, String value, int x, int y, int color) {
+        text(context, renderer, value, x, y, FONT_SIZE, color, true);
+    }
+
+    public static void textMedium(DrawContext context, TextRenderer renderer, String value, int x, int y, int color, boolean bold) {
+        text(context, renderer, value, x, y, FONT_MEDIUM, color, bold);
+    }
+
+    public static void textTitle(DrawContext context, TextRenderer renderer, String value, int x, int y, int color) {
+        text(context, renderer, value, x, y, FONT_TITLE, color, true);
+    }
+
+    public static void text(DrawContext context, TextRenderer renderer, String value, int x, int y,
+                            float size, int color, boolean bold) {
+        if (SmoothAssets.ensureInitialized()) {
+            SmoothAssets.drawText(context, value, x, y, size, color, bold);
+        } else {
+            context.drawText(renderer, Text.literal(value), x, y, color, false);
+        }
+    }
+
+    public static int textWidth(String value) {
+        return textWidth(value, FONT_SIZE, false);
+    }
+
+    public static int textWidth(String value, float size, boolean bold) {
+        if (SmoothAssets.ensureInitialized()) {
+            return SmoothAssets.textWidth(value, size, bold);
+        }
+        TextRenderer renderer = net.minecraft.client.MinecraftClient.getInstance().textRenderer;
+        return renderer == null ? 0 : renderer.getWidth(value);
     }
 
     public static String ellipsize(TextRenderer renderer, String value, int maxWidth) {
-        if (renderer.getWidth(value) <= maxWidth) {
+        if (value == null) {
+            return "";
+        }
+        if (textWidth(value) <= maxWidth) {
             return value;
         }
         String suffix = "…";
-        int allowed = Math.max(0, maxWidth - renderer.getWidth(suffix));
-        return renderer.trimToWidth(value, allowed) + suffix;
+        int allowed = Math.max(0, maxWidth - textWidth(suffix));
+        StringBuilder result = new StringBuilder();
+        for (int codePoint : value.codePoints().toArray()) {
+            String next = result + new String(Character.toChars(codePoint));
+            if (textWidth(next) > allowed) {
+                break;
+            }
+            result.appendCodePoint(codePoint);
+        }
+        return result + suffix;
+    }
+
+    public static void icon(DrawContext context, UiIcon icon, int x, int y, int size, int color) {
+        if (SmoothAssets.ensureInitialized()) {
+            SmoothAssets.drawIcon(context, icon, x, y, size, color);
+        }
     }
 
     public static float easeOutCubic(float t) {

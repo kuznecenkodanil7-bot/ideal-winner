@@ -87,7 +87,7 @@ public final class PunishmentScreen extends Screen {
         targetField.setX(layout.contentX());
         targetField.setY(layout.panelY() + 54);
         targetField.setWidth(Math.min(250, layout.contentWidth()));
-        targetField.render(context, mouseX, mouseY, delta);
+        renderTargetField(context);
 
         if (confirmationOpen) {
             renderConfirmation(context, layout, mouseX, mouseY);
@@ -102,9 +102,9 @@ public final class PunishmentScreen extends Screen {
         context.fill(x + l.sidebarWidth() - 1, y + 18, x + l.sidebarWidth(), y + l.panelHeight() - 18, UiTheme.BORDER);
 
         UiTheme.roundedRect(context, x + 18, y + 19, 34, 34, 11, UiTheme.ACCENT);
-        UiTheme.text(context, textRenderer, "RM", x + 27, y + 32, UiTheme.TEXT);
-        UiTheme.text(context, textRenderer, "STAFF TOOL", x + 61, y + 25, UiTheme.TEXT);
-        UiTheme.text(context, textRenderer, "MODERATION", x + 61, y + 39, UiTheme.FAINT);
+        UiTheme.icon(context, UiIcon.SHIELD, x + 25, y + 25, 20, UiTheme.TEXT);
+        UiTheme.textBold(context, textRenderer, "STAFF TOOL", x + 61, y + 24, UiTheme.TEXT);
+        UiTheme.textSmall(context, textRenderer, "MODERATION", x + 61, y + 40, UiTheme.FAINT);
 
         int itemY = y + 92;
         for (RuleCategory candidate : RuleCategory.values()) {
@@ -120,11 +120,11 @@ public final class PunishmentScreen extends Screen {
             }
             UiTheme.roundedRect(context, rect.x() + 12, rect.y() + 10, 26, 24, 7,
                     active ? UiTheme.withAlpha(UiTheme.ACCENT, 90) : UiTheme.argb(110, 49, 58, 79));
-            UiTheme.text(context, textRenderer, candidate.badge(), rect.x() + 19, rect.y() + 18,
+            UiTheme.icon(context, categoryIcon(candidate), rect.x() + 18, rect.y() + 15, 14,
                     active ? UiTheme.TEXT : UiTheme.MUTED);
-            UiTheme.text(context, textRenderer,
+            UiTheme.textMedium(context, textRenderer,
                     UiTheme.ellipsize(textRenderer, candidate.title(), rect.w() - 57),
-                    rect.x() + 47, rect.y() + 17, active ? UiTheme.TEXT : UiTheme.MUTED);
+                    rect.x() + 47, rect.y() + 16, active ? UiTheme.TEXT : UiTheme.MUTED, active);
             itemY += 51;
         }
 
@@ -137,7 +137,7 @@ public final class PunishmentScreen extends Screen {
 
     private void renderHeader(DrawContext context, Layout l) {
         int y = l.panelY();
-        UiTheme.text(context, textRenderer, "Выдача наказания", l.contentX(), y + 23, UiTheme.TEXT);
+        UiTheme.textTitle(context, textRenderer, "Выдача наказания", l.contentX(), y + 18, UiTheme.TEXT);
         UiTheme.text(context, textRenderer, "Выберите пункт правил и проверьте срок перед отправкой команды",
                 l.contentX(), y + 37, UiTheme.MUTED);
 
@@ -193,10 +193,10 @@ public final class PunishmentScreen extends Screen {
         if (maxPage > 0) {
             Rect prev = prevPageRect(l);
             Rect next = nextPageRect(l);
-            button(context, prev, "‹", prev.contains(mouseX, mouseY), page > 0, false);
-            button(context, next, "›", next.contains(mouseX, mouseY), page < maxPage, false);
+            iconButton(context, prev, UiIcon.CHEVRON_LEFT, prev.contains(mouseX, mouseY), page > 0);
+            iconButton(context, next, UiIcon.CHEVRON_RIGHT, next.contains(mouseX, mouseY), page < maxPage);
             String info = (page + 1) + " / " + (maxPage + 1);
-            int infoX = l.contentX() + (l.contentWidth() - textRenderer.getWidth(info)) / 2;
+            int infoX = l.contentX() + (l.contentWidth() - UiTheme.textWidth(info)) / 2;
             UiTheme.text(context, textRenderer, info, infoX, pagerY + 10, UiTheme.MUTED);
         }
     }
@@ -231,24 +231,26 @@ public final class PunishmentScreen extends Screen {
         PunishmentOption option = selectedOption();
         if (option != null) {
             int accent = colorFor(option);
-            UiTheme.roundedRect(context, optionBox.x() + 12, optionBox.y() + 12, 5, 30, 3, accent);
-            UiTheme.text(context, textRenderer, option.type().displayName(), optionBox.x() + 28, optionBox.y() + 12, accent);
+            UiTheme.roundedRect(context, optionBox.x() + 12, optionBox.y() + 12, 34, 34, 10, UiTheme.withAlpha(accent, 38));
+            UiTheme.icon(context, optionIcon(option), optionBox.x() + 20, optionBox.y() + 20, 18, accent);
+            UiTheme.textMedium(context, textRenderer, option.type().displayName(), optionBox.x() + 56, optionBox.y() + 11, accent, true);
             UiTheme.text(context, textRenderer,
-                    UiTheme.ellipsize(textRenderer, option.label(), optionBox.w() - 90),
-                    optionBox.x() + 28, optionBox.y() + 29, UiTheme.TEXT);
+                    UiTheme.ellipsize(textRenderer, option.label(), optionBox.w() - 118),
+                    optionBox.x() + 56, optionBox.y() + 30, UiTheme.TEXT);
 
             Rect left = previousOptionRect(l);
             Rect right = nextOptionRect(l);
-            button(context, left, "‹", left.contains(mouseX, mouseY), selectedRule.options().size() > 1, false);
-            button(context, right, "›", right.contains(mouseX, mouseY), selectedRule.options().size() > 1, false);
+            iconButton(context, left, UiIcon.CHEVRON_LEFT, left.contains(mouseX, mouseY), selectedRule.options().size() > 1);
+            iconButton(context, right, UiIcon.CHEVRON_RIGHT, right.contains(mouseX, mouseY), selectedRule.options().size() > 1);
         }
 
         int evidenceY = optionBox.y() + optionBox.h() + 22;
         UiTheme.roundedRect(context, x + 18, evidenceY, w - 36, 62, 10, UiTheme.argb(110, 66, 52, 28));
-        UiTheme.roundedRect(context, x + 29, evidenceY + 12, 5, 38, 3, UiTheme.WARNING);
-        UiTheme.text(context, textRenderer, "Перед выдачей", x + 45, evidenceY + 13, UiTheme.WARNING);
-        UiTheme.text(context, textRenderer, "Проверьте доказательства и точный", x + 45, evidenceY + 29, UiTheme.MUTED);
-        UiTheme.text(context, textRenderer, "срок согласно ситуации.", x + 45, evidenceY + 42, UiTheme.MUTED);
+        UiTheme.roundedRect(context, x + 27, evidenceY + 13, 28, 28, 9, UiTheme.withAlpha(UiTheme.WARNING, 38));
+        UiTheme.icon(context, UiIcon.WARN, x + 34, evidenceY + 20, 14, UiTheme.WARNING);
+        UiTheme.textBold(context, textRenderer, "Перед выдачей", x + 65, evidenceY + 12, UiTheme.WARNING);
+        UiTheme.text(context, textRenderer, "Проверьте доказательства и точный", x + 65, evidenceY + 29, UiTheme.MUTED);
+        UiTheme.text(context, textRenderer, "срок согласно ситуации.", x + 65, evidenceY + 42, UiTheme.MUTED);
 
         Rect issue = issueButtonRect(l);
         boolean validTarget = NicknameResolver.isValid(targetField == null ? "" : targetField.getText());
@@ -271,7 +273,7 @@ public final class PunishmentScreen extends Screen {
         UiTheme.shadow(context, x, y, modalW, modalH, 16);
         UiTheme.roundedRect(context, x, y, modalW, modalH, 16, UiTheme.PANEL_2);
         UiTheme.roundedRect(context, x + 20, y + 19, 36, 36, 12, UiTheme.withAlpha(UiTheme.WARNING, 85));
-        UiTheme.text(context, textRenderer, "!", x + 35, y + 32, UiTheme.WARNING);
+        UiTheme.icon(context, UiIcon.WARN, x + 29, y + 27, 18, UiTheme.WARNING);
         UiTheme.text(context, textRenderer, "Подтвердите наказание", x + 69, y + 23, UiTheme.TEXT);
         UiTheme.text(context, textRenderer, "Команда будет немедленно отправлена на сервер", x + 69, y + 40, UiTheme.MUTED);
 
@@ -314,6 +316,51 @@ public final class PunishmentScreen extends Screen {
         UiTheme.text(context, textRenderer,
                 UiTheme.ellipsize(textRenderer, toastMessage, w - 38),
                 x + 25, y + 15, UiTheme.withAlpha(UiTheme.TEXT, alpha));
+    }
+
+    private void renderTargetField(DrawContext context) {
+        if (targetField == null) {
+            return;
+        }
+        String value = targetField.getText();
+        int x = targetField.getX() + 17;
+        int y = targetField.getY() + 6;
+        if (value.isBlank()) {
+            UiTheme.text(context, textRenderer, "Введите ник игрока", x, y, UiTheme.FAINT);
+        } else {
+            UiTheme.textMedium(context, textRenderer, value, x, y - 1, UiTheme.TEXT, true);
+        }
+        if (targetField.isFocused() && (System.currentTimeMillis() / 500L) % 2L == 0L) {
+            int caretX = x + UiTheme.textWidth(value, UiTheme.FONT_MEDIUM, true) + 1;
+            context.fill(caretX, y - 1, caretX + 1, y + 12, UiTheme.ACCENT);
+        }
+        UiTheme.icon(context, UiIcon.USER, targetField.getX() + 4, targetField.getY() + 6, 12, UiTheme.MUTED);
+    }
+
+    private UiIcon categoryIcon(RuleCategory candidate) {
+        return switch (candidate) {
+            case CHAT -> UiIcon.CHAT;
+            case GAMEPLAY -> UiIcon.GAMEPLAY;
+            case DONATER -> UiIcon.DONATER;
+            case QUICK -> UiIcon.QUICK;
+        };
+    }
+
+    private UiIcon optionIcon(PunishmentOption option) {
+        return switch (option.type()) {
+            case WARN -> UiIcon.WARN;
+            case MUTE -> UiIcon.MUTE;
+            case BAN, PERMANENT_BAN -> UiIcon.BAN;
+            case KICK -> UiIcon.KICK;
+        };
+    }
+
+    private void iconButton(DrawContext context, Rect rect, UiIcon icon, boolean hovered, boolean enabled) {
+        int bg = !enabled ? UiTheme.argb(80, 45, 52, 69) : hovered ? UiTheme.CARD_HOVER : UiTheme.CARD;
+        int color = enabled ? UiTheme.TEXT : UiTheme.FAINT;
+        UiTheme.roundedRect(context, rect.x(), rect.y(), rect.w(), rect.h(), 9, bg);
+        int size = Math.min(16, Math.min(rect.w() - 8, rect.h() - 8));
+        UiTheme.icon(context, icon, rect.x() + (rect.w() - size) / 2, rect.y() + (rect.h() - size) / 2, size, color);
     }
 
     @Override
@@ -505,9 +552,9 @@ public final class PunishmentScreen extends Screen {
             text = UiTheme.TEXT;
         }
         UiTheme.roundedRect(context, rect.x(), rect.y(), rect.w(), rect.h(), 9, bg);
-        int tx = rect.x() + (rect.w() - textRenderer.getWidth(label)) / 2;
+        int tx = rect.x() + (rect.w() - UiTheme.textWidth(label, UiTheme.FONT_SIZE, true)) / 2;
         int ty = rect.y() + (rect.h() - 8) / 2;
-        UiTheme.text(context, textRenderer, label, tx, ty, text);
+        UiTheme.textBold(context, textRenderer, label, tx, ty, text);
     }
 
     private void drawWrapped(DrawContext context, String text, int x, int y, int maxWidth, int color, int maxLines) {
@@ -515,7 +562,7 @@ public final class PunishmentScreen extends Screen {
         StringBuilder current = new StringBuilder();
         for (String word : text.split("\\s+")) {
             String candidate = current.isEmpty() ? word : current + " " + word;
-            if (textRenderer.getWidth(candidate) <= maxWidth) {
+            if (UiTheme.textWidth(candidate) <= maxWidth) {
                 current.setLength(0);
                 current.append(candidate);
             } else {

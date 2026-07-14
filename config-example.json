@@ -1,6 +1,9 @@
 {
   "hudEnabled": true,
   "hudYOffset": 8,
+  "hudX": 0.5,
+  "hudY": 0.015,
+  "hudScale": 0.9,
   "requireConfirmation": true,
   "restrictToRaidMine": true,
   "allowedAddressFragments": [

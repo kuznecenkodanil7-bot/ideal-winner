@@ -1,13 +1,12 @@
 package dev.raidmine.stafftool.mixin;
 
 import dev.raidmine.stafftool.ui.PunishmentScreen;
+import dev.raidmine.stafftool.util.NicknameHitConsumer;
 import dev.raidmine.stafftool.util.NicknameResolver;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.DrawnTextConsumer;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.text.Style;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -34,21 +33,19 @@ public abstract class ChatScreenMixin {
             return;
         }
 
-        int scaledHeight = client.getWindow().getScaledHeight();
-        DrawnTextConsumer.ClickHandler clickHandler = new DrawnTextConsumer.ClickHandler(
+        NicknameHitConsumer hitConsumer = new NicknameHitConsumer(
                 client.textRenderer,
                 (int) click.x(),
                 (int) click.y()
         );
         client.inGameHud.getChatHud().render(
-                clickHandler,
-                scaledHeight,
+                hitConsumer,
+                client.getWindow().getScaledHeight(),
                 client.inGameHud.getTicks(),
                 true
         );
 
-        Style style = clickHandler.getStyle();
-        Optional<String> nickname = NicknameResolver.fromStyle(style);
+        Optional<String> nickname = hitConsumer.nickname();
         if (nickname.isEmpty()) {
             return;
         }
