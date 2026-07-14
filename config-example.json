@@ -1,0 +1,14 @@
+{
+  "hudEnabled": true,
+  "hudYOffset": 8,
+  "requireConfirmation": true,
+  "restrictToRaidMine": true,
+  "allowedAddressFragments": [
+    "raidmine"
+  ],
+  "warnCommand": "warn {player} {reason}",
+  "muteCommand": "mute {player} {duration} {reason}",
+  "banCommand": "ban {player} {duration} {reason}",
+  "permanentBanCommand": "ban {player} permanent {reason}",
+  "kickCommand": "kick {player} {reason}"
+}

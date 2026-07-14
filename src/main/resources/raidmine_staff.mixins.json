@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "dev.raidmine.stafftool.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ChatScreenMixin",
+    "InGameHudMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
